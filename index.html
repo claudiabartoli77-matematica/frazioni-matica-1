@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Matica e la macchina delle frazioni</title>
+<style>
+  :root{
+    --bg:#fff6fb;
+    --panel:#ffffff;
+    --pink:#f28abf;
+    --pink2:#ffd5e8;
+    --pink3:#fff0f7;
+    --purple:#8b5fbf;
+    --gold:#d6a84c;
+    --ink:#403244;
+    --ok:#59a96a;
+    --danger:#d85d73;
+    --shadow:0 12px 30px rgba(117,74,106,.15);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    background:radial-gradient(circle at top,#fff 0%,var(--bg) 45%,#f9e8f3 100%);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  .app{max-width:1200px;margin:0 auto;padding:22px}
+  h1{margin:0;text-align:center;color:#b64f88;font-size:clamp(28px,4vw,48px)}
+  .subtitle{text-align:center;margin:6px 0 22px;color:#7b647d}
+  .layout{display:grid;grid-template-columns:260px 1fr;gap:18px}
+  .card{background:rgba(255,255,255,.93);border:1px solid #f4c6dd;border-radius:24px;box-shadow:var(--shadow)}
+  .matica{padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:600px}
+  .matica-img{
+    width:100%;max-width:220px;height:300px;object-fit:contain;object-position:center bottom;
+    filter:drop-shadow(0 10px 14px rgba(173,80,132,.22));
+  }
+  .bubble{margin-top:18px;background:#fff;border:2px solid #f2a8cb;border-radius:20px;padding:14px 16px;position:relative;line-height:1.35;width:100%;min-height:108px}
+  .bubble:before{content:"";position:absolute;top:-18px;left:46%;border:10px solid transparent;border-bottom-color:#f2a8cb}
+  .bubble:after{content:"";position:absolute;top:-14px;left:46.4%;border:9px solid transparent;border-bottom-color:#fff}
+  .main{padding:18px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-bottom:14px}
+  button,input{font:inherit}
+  button{border:0;border-radius:14px;padding:11px 16px;cursor:pointer;font-weight:700;transition:.2s transform,.2s box-shadow,.2s opacity}
+  button:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(102,62,97,.13)}
+  button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+  .primary{background:linear-gradient(135deg,#f28abf,#d55fa1);color:#fff}
+  .secondary{background:#f4e4fb;color:#754c91}
+  .gold{background:#f7e5b6;color:#765a1c}
+  .operatorBox{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+  .opPanel{background:var(--pink3);border:1px solid #f0c2d9;border-radius:18px;padding:14px;text-align:center}
+  .fraction{display:inline-grid;grid-template-rows:1fr 2px 1fr;min-width:60px;font-size:30px;font-weight:800;vertical-align:middle}
+  .bar{background:currentColor}
+  .customFrac{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px}
+  .customFrac input{width:64px;text-align:center;padding:8px;border-radius:10px;border:1px solid #d9b6cc}
+  .stage{margin-top:14px;background:linear-gradient(180deg,#fff,#fff7fb);border:1px dashed #e5a6c7;border-radius:24px;min-height:420px;padding:18px;position:relative;overflow:hidden}
+  .labels{display:grid;grid-template-columns:1fr 160px 1fr;gap:12px;text-align:center;font-weight:800;color:#9a4d78;margin-bottom:10px}
+  .conveyor{display:grid;grid-template-columns:1fr 160px 1fr;gap:12px;align-items:center;min-height:240px}
+  .zone{height:220px;border-radius:18px;background:#fff;border:1px solid #f3d0e2;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:12px;position:relative}
+  .machine{height:200px;border-radius:28px;background:linear-gradient(160deg,#8b5fbf,#d25ba0 65%,#f18abb);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;border:5px solid #fff;box-shadow:0 10px 20px rgba(104,58,117,.25)}
+  .machine .tiny{font-size:13px;opacity:.9;margin-bottom:5px}
+  .machine .fraction{font-size:40px}
+  .machine .stepText{margin-top:10px;font-size:15px;background:#ffffff24;border-radius:999px;padding:6px 10px}
+  .objectWrap{width:100%;display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;transition:.45s}
+  .piece{display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#ffd5e8,#f28abf);border:2px solid #fff;box-shadow:0 4px 10px rgba(170,91,133,.18);color:#743d60;font-weight:800;transition:.5s;position:relative;overflow:hidden}
+  .piece.selected{background:linear-gradient(145deg,#f9e5a8,#d6a84c);color:#644b15;transform:translateY(-8px) scale(1.03);box-shadow:0 10px 18px rgba(166,128,53,.22)}
+  .piece.dim{opacity:.28;filter:grayscale(.2)}
+  .barpiece{height:42px;min-width:30px;border-radius:8px}
+  .bottle{width:54px;height:82px;border-radius:12px 12px 18px 18px}
+  .bottle:before{content:"";position:absolute;top:0;width:22px;height:15px;background:#f6c0db;border-radius:4px 4px 0 0}
+  .boxpiece{width:64px;height:64px;border-radius:12px}
+  .circlepiece{width:62px;height:62px;border-radius:50%}
+  .initialText,.resultText{font-size:24px;font-weight:900;color:#704b69;margin-bottom:12px;text-align:center}
+  .equation{margin-top:15px;background:#fff;border:1px solid #efc7dc;border-radius:16px;padding:12px;text-align:center;font-size:20px;min-height:52px}
+  .prediction{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+  .prediction button{background:#fff;border:1px solid #e5c2d6;color:#80526d}
+  .prediction button.active{background:#fce0ef;border-color:#d768a4}
+  .footerNote{text-align:center;font-size:13px;color:#866d7f;margin-top:10px}
+  @media (max-width:850px){.layout{grid-template-columns:1fr}.matica{min-height:auto}.conveyor,.labels{grid-template-columns:1fr}.machine{height:150px}.zone{height:auto;min-height:190px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>Matica e la macchina delle frazioni</h1>
+  <div class="subtitle">La frazione non è solo un numero: può agire su una grandezza.</div>
+
+  <div class="layout">
+    <aside class="card matica">
+      <img class="matica-img" src="matica.png" alt="Matica, personaggio guida">
+      <div class="bubble" id="bubble">Estrai una grandezza e scegli un operatore. Prima di calcolare, prova a prevedere che cosa succederà!</div>
+    </aside>
+
+    <main class="card main">
+      <div class="toolbar">
+        <button class="primary" id="drawQty">🎲 Estrai grandezza</button>
+        <button class="secondary" id="randomFrac">🎲 Frazione casuale</button>
+        <button class="gold" id="reset">↺ Nuova prova</button>
+      </div>
+
+      <div class="operatorBox">
+        <div class="opPanel">
+          <strong>Operatore scelto</strong><br>
+          <div id="fractionDisplay" class="fraction"><span>3</span><span class="bar"></span><span>4</span></div>
+          <div class="customFrac">
+            <input id="num" type="number" min="1" max="12" value="3" aria-label="numeratore">
+            <span>/</span>
+            <input id="den" type="number" min="2" max="12" value="4" aria-label="denominatore">
+            <button class="secondary" id="applyFrac">Usa</button>
+          </div>
+        </div>
+        <div class="opPanel">
+          <strong>Prima prevedi</strong>
+          <div class="prediction">
+            <button data-pred="smaller">Diventa più piccola</button>
+            <button data-pred="same">Resta uguale</button>
+            <button data-pred="larger">Diventa più grande</button>
+          </div>
+          <div id="predictionFeedback" style="min-height:24px"></div>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="labels"><div>Grandezza iniziale</div><div>Operatore</div><div>Risultato</div></div>
+        <div class="conveyor">
+          <section class="zone">
+            <div class="initialText" id="initialText">24 litri</div>
+            <div class="objectWrap" id="initialObject"></div>
+          </section>
+
+          <section class="machine">
+            <div class="tiny">MACCHINA FRAZIONARIA</div>
+            <div id="machineFrac" class="fraction"><span>3</span><span class="bar"></span><span>4</span></div>
+            <div class="stepText" id="stepText">pronta</div>
+          </section>
+
+          <section class="zone">
+            <div class="resultText" id="resultText">?</div>
+            <div class="objectWrap" id="resultObject"></div>
+          </section>
+        </div>
+
+        <div class="toolbar" style="margin-top:8px">
+          <button class="primary" id="divideBtn">1. ÷ denominatore</button>
+          <button class="primary" id="multiplyBtn" disabled>2. × numeratore</button>
+        </div>
+        <div class="equation" id="equation">24 → ?</div>
+      </div>
+      <div class="footerNote">Il prototipo gestisce anche risultati decimali. I valori vengono arrotondati visivamente a due decimali quando necessario.</div>
+    </main>
+  </div>
+</div>
+<script>
+const quantities=[10,12,14,15,16,17,18,20,24,30];
+const units=[
+  {name:'litri',type:'bottle'},
+  {name:'chilometri',type:'bar'},
+  {name:'chilogrammi',type:'box'},
+  {name:'minuti',type:'circle'},
+  {name:'metri',type:'bar'},
+  {name:'euro',type:'circle'},
+  {name:'centimetri',type:'bar'},
+  {name:'bottiglie',type:'bottle'},
+  {name:'caramelle',type:'circle'},
+  {name:'quaderni',type:'box'}
+];
+let value=24, unit=units[0], num=3, den=4, stage=0;
+const $=id=>document.getElementById(id);
+const fmt=x=>Number.isInteger(x)?String(x):String(Math.round(x*100)/100).replace('.',',');
+function say(t){$('bubble').textContent=t}
+function fracHTML(n,d){return `<span>${n}</span><span class="bar"></span><span>${d}</span>`}
+function pieceClass(){return unit.type==='bar'?'barpiece':unit.type==='bottle'?'bottle':unit.type==='box'?'boxpiece':'circlepiece'}
+function renderSingle(){
+  const wrap=$('initialObject'); wrap.innerHTML='';
+  const p=document.createElement('div'); p.className=`piece ${pieceClass()}`;
+  if(unit.type==='bar'){p.style.width='78%'}
+  p.textContent=unit.type==='bar'?'':fmt(value);
+  wrap.appendChild(p);
+}
+function resetStage(){
+  stage=0;$('multiplyBtn').disabled=true;$('divideBtn').disabled=false;$('resultObject').innerHTML='';$('resultText').textContent='?';
+  $('stepText').textContent='pronta'; $('equation').textContent=`${fmt(value)} ${unit.name} → ?`; renderSingle();
+}
+function updateAll(){
+  $('initialText').textContent=`${fmt(value)} ${unit.name}`;
+  $('fractionDisplay').innerHTML=fracHTML(num,den);$('machineFrac').innerHTML=fracHTML(num,den);
+  $('num').value=num;$('den').value=den;resetStage();
+}
+function drawQuantity(){value=quantities[Math.floor(Math.random()*quantities.length)];unit=units[Math.floor(Math.random()*units.length)];updateAll();say(`Hai ottenuto ${value} ${unit.name}. Ora guarda l'operatore ${num}/${den}: secondo te la grandezza finale sarà maggiore, minore o uguale?`)}
+function drawFraction(){
+  den=Math.floor(Math.random()*7)+2; //2..8
+  num=Math.floor(Math.random()*(den+4))+1; // anche improprie
+  updateAll();say(`Nuovo operatore: ${num}/${den}. Prima di azionare la macchina, prova a prevedere l'effetto.`)
+}
+function doDivide(){
+  if(stage!==0)return; stage=1;
+  const part=value/den; const wrap=$('initialObject');wrap.innerHTML='';
+  for(let i=0;i<den;i++){
+    const p=document.createElement('div');p.className=`piece ${pieceClass()}`;
+    if(unit.type==='bar')p.style.width=`${Math.max(34,240/den)}px`;
+    p.textContent=unit.type==='bar'?'':fmt(part);wrap.appendChild(p);
+  }
+  $('stepText').textContent=`÷ ${den}`;
+  $('equation').textContent=`${fmt(value)} : ${den} = ${fmt(part)} ${unit.name}`;
+  $('divideBtn').disabled=true;$('multiplyBtn').disabled=false;
+  say(`Il denominatore ${den} dice in quante parti uguali dividere la grandezza. Ogni parte vale ${fmt(part)} ${unit.name}. Adesso il numeratore ${num} dirà quante parti considerare.`)
+}
+function doMultiply(){
+  if(stage!==1)return;stage=2;
+  const pieces=[...$('initialObject').children];pieces.forEach((p,i)=>{if(i<num)p.classList.add('selected');else p.classList.add('dim')});
+  const part=value/den, result=part*num;
+  const rw=$('resultObject');rw.innerHTML='';
+  for(let i=0;i<num;i++){
+    const p=document.createElement('div');p.className=`piece selected ${pieceClass()}`;
+    if(unit.type==='bar')p.style.width=`${Math.max(34,220/Math.max(num,1))}px`;
+    p.textContent=unit.type==='bar'?'':fmt(part);rw.appendChild(p)
+  }
+  $('resultText').textContent=`${fmt(result)} ${unit.name}`;
+  $('stepText').textContent=`× ${num}`;
+  $('equation').textContent=`${fmt(value)} → ${fmt(value)} : ${den} = ${fmt(part)} → ${fmt(part)} × ${num} = ${fmt(result)} ${unit.name}`;
+  $('multiplyBtn').disabled=true;
+  const relation=result<value?'più piccola':result>value?'più grande':'uguale';
+  say(`Ecco l'azione completa: ${num}/${den} di ${fmt(value)} ${unit.name} è ${fmt(result)} ${unit.name}. La grandezza è diventata ${relation}.`)
+}
+function prediction(kind,btn){
+  document.querySelectorAll('.prediction button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+  const ratio=num/den; const correct=ratio<1?'smaller':ratio>1?'larger':'same';
+  const ok=kind===correct;$('predictionFeedback').textContent=ok?'✓ Previsione coerente! Ora verifica con la macchina.':'Prova a confrontare numeratore e denominatore, poi verifica con la macchina.';
+  say(ok?'Bella previsione! Adesso controlliamo se la trasformazione conferma la tua idea.':'Non importa: usiamo la macchina per verificare. Guarda soprattutto il rapporto tra numeratore e denominatore.')
+}
+$('drawQty').onclick=drawQuantity;$('randomFrac').onclick=drawFraction;$('reset').onclick=()=>{value=24;unit=units[0];num=3;den=4;updateAll();say('Ripartiamo da un esempio semplice. Prima prevedi, poi osserva le due azioni della frazione.');};
+$('applyFrac').onclick=()=>{const n=parseInt($('num').value),d=parseInt($('den').value);if(!n||!d||d===0){say('Controlla numeratore e denominatore: il denominatore non può essere zero.');return}num=n;den=d;updateAll();say(`Hai scelto ${num}/${den}. Prima prevedi l'effetto sulla grandezza.`)};
+$('divideBtn').onclick=doDivide;$('multiplyBtn').onclick=doMultiply;
+document.querySelectorAll('.prediction button').forEach(b=>b.onclick=()=>prediction(b.dataset.pred,b));
+updateAll();
+</script>
+</body>
+</html>
